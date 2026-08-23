@@ -68,9 +68,8 @@ taskRouter.patch("/:id", val.editTaskValidation, (req: Request, res: Response) =
 // DELETE /api/tasks/:id
 taskRouter.delete("/:id", (req: Request, res: Response) => {
     const id = parseInt(req.params.id as string, 10);
-    
         // db.deleteTask returnerar ej ngt objekt att skicka i body,
-        // checkar därför om den resulterat i ngn ändring
+        // checkar därför om den resulterat i ngn ändring för att kunna skicka rätt statuskod
     const deleted: boolean = db.deleteTask(id);
     if (!deleted) {
         res.status(404).json({ message: `Task not found `});

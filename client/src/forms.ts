@@ -77,7 +77,7 @@ const createCategorySelect = () => {
 
     // FORMULÄR //
 
-export const createTaskForm = () => {
+export const addTaskForm = () => {
     const form = createFormShell().form;
     const upperWrap = createFormShell().upperWrap;
     const lowerWrap = createFormShell().lowerWrap;
@@ -87,7 +87,7 @@ export const createTaskForm = () => {
 
     const title = createTextInput('title', 'Give your task a title');
 
-    const description = createTextInput('description', 'Description (not required)');
+    const description = createTextInput('description', 'Description (optional)');
     description.input.required = false;
 
     const category = createCategorySelect();
@@ -114,6 +114,10 @@ export const createTaskForm = () => {
         };
 
         try {
+            if (!title.input.value.trim()) {
+                alert('Title cannot be blank');
+                return;
+            }
             await api.createTask(newTask);
             main?.classList.remove("faded");
             window.dispatchEvent(new CustomEvent('tasksUpdated'));
@@ -136,7 +140,7 @@ export const assignTaskForm = (task: types.Task) => {
     header.textContent = "Assign task";
 
     const info = document.createElement('p');
-    info.textContent = `Task will be moved to "in-progress"`
+    info.textContent = `Task will be moved to In progress`
     info.classList.add('grey-text');
 
     const person = createTextInput('person', 'Assign this to someone…');
@@ -159,12 +163,16 @@ export const assignTaskForm = (task: types.Task) => {
         const id: number = task.id;
 
         try {
+            if (!person.input.value.trim()) {
+                alert('Person cannot be blank, please enter a name');
+                return;
+            }
             await api.assignTask(assignedPerson, id);
             main?.classList.remove("faded");
             window.dispatchEvent(new CustomEvent('tasksUpdated'));
             form.remove();
         } catch (error) {
-            alert('Something went wrong, could not assign task. Reload page and try again.');
+            alert(`Something went wrong. Make sure your input is not just blankspace or reload page and try again.`);
             return;
         }
     });
@@ -215,7 +223,7 @@ export const editTaskForm = (task: types.Task) => {
     const title = createTextInput('title', 'Give your task a title');
     title.input.value = task.title;
 
-    const description = createTextInput('description', 'Description (not required)')
+    const description = createTextInput('description', 'Description (optional)')
     description.input.required = false;
     description.input.value = task.description;
     
@@ -231,20 +239,25 @@ export const editTaskForm = (task: types.Task) => {
 
     const statusSelect = document.createElement('select');
     const statuses: types.EditTask['status'][] = ['new', 'in-progress', 'done'];
+
     statuses.forEach((status) => {
         const option = document.createElement("option");
         option.value = status;
-        // option.textContent = status;
         option.textContent = status === 'new' ? 'New' : status === 'in-progress' ? 'In progress' : 'Done';
-        if (status === task.status) {
-            option.selected = true;
-        }
         statusSelect.appendChild(option);
     });
+
     statusSelect.id = "status";
     statusSelect.value = task.status;
     statusSelect.required = true;
 
+        // person ska inte vara tillgängligt om status är new (checkar även i backend)
+    if (statusSelect.value === 'new') {
+        person.input.value = '';
+        person.input.placeholder = 'Person is not available when status is New';
+        person.input.disabled = true;
+    }
+    
     statusSelect.addEventListener('change', () => {
     if (statusSelect.value === 'new') {
         person.input.value = '';
@@ -278,7 +291,6 @@ export const editTaskForm = (task: types.Task) => {
     
     deleteButton.addEventListener("click", () => {
         form.remove();
-
         const id: number = task.id;
         document.body.appendChild(deleteTaskForm(id));
     });
@@ -297,6 +309,14 @@ export const editTaskForm = (task: types.Task) => {
         const id: number = task.id;
 
         try {
+            if (!title.input.value.trim()) {
+                alert('Title cannot be blank');
+                return;
+            }
+            if (statusSelect.value !== 'new' && !person.input.value.trim()) {
+                alert('Person cannot be blank');
+                return;
+            }
             await api.editTask(editedTask, id);
             main?.classList.remove("faded");
             window.dispatchEvent(new CustomEvent('tasksUpdated'));
@@ -318,7 +338,7 @@ export const deleteTaskForm = (id: number) => {
     header.textContent = "This task will be permanently deleted, are you sure?";
 
     const deleteButton = createSubmitButton('Delete');
-    deleteButton.className = 'delete-button'; // bara för färg
+    deleteButton.className = 'delete-button';
 
     upperWrap.append(header);
     lowerWrap.append(

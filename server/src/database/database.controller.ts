@@ -1,12 +1,3 @@
-/**
- * en function per operation, varje funktion:
- * ta in data från frontend, samma datatyper som i tasks.types
- * anropa rätt sql-statement
- * returnera data till frontend via router
- * 
- * motsvarar ungefär DAO i Javakurserna
- */
-
 import * as statements from "./database.statements";
 import * as types from "../model/tasks.types";
 
@@ -51,5 +42,5 @@ export const editTask = (id: number, task: types.EditTask): types.Task | undefin
 export const deleteTask = (id: number): boolean => {
     const result = statements.deleteTaskStmt.run(id);
     return result.changes > 0;
-        // returnerar för att kunna bekräfta att ändring faktiskt skett
+        // returnerar boolean för att kunna bekräfta att ändring faktiskt skett
 }

@@ -81,26 +81,30 @@ body {
                         font-size: 0.8rem;
                     }
 
-                    .card-btns {
+                    .card-expand {
                         display: none;
+                        border-top: 1px solid #999;
+                        padding: 5px 0 0;
+                        flex-direction: column;
                         justify-content: space-between;
                     }
 
-                        .card-btns button {
+                        .card-expand button {
                             padding: 5px;
                             width: 50%;
                             overflow: hidden;
                             background-color: white;
                             text-align: center;
+                            font-size: 0.9rem;
                         }
 
-                        .card-btns button:hover {
+                        .card-expand button:hover {
                             color: hsl(33, 100%, 50%);
                         }
                         
                 .task-card:hover {
                     box-shadow: 2px 2px 8px 3px lightgrey;
-                    .card-btns {
+                    .card-expand {
                         display: flex;
                     }
                 }

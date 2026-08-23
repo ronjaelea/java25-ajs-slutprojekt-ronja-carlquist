@@ -15,72 +15,76 @@ const formatTimestamp = (timestamp: string): string => {
 
     // bygger själva korten
 const createTaskCard = (task: types.Task): HTMLElement => {
-    const taskCard = document.createElement("div");
+    const taskCard = document.createElement('div');
     
-    const title = document.createElement("h3");
-    const description = document.createElement("p");
-    const category = document.createElement("p");
-    const person = document.createElement("p");
-    const timestamp = document.createElement("p");
+    const title = document.createElement('h3');
+    const description = document.createElement('p');
+    const category = document.createElement('p');
+    const person = document.createElement('p');
+    const timestamp = document.createElement('p');
     
     title.textContent = task.title;
     description.textContent = task.description;
-    description.classList.add('grey-text');
     category.textContent = task.category === 'backend' ? 'Backend' : task.category === 'frontend' ? 'Frontend' : 'UX';
-    person.textContent = task.person != null ? `Person: ${task.person}` : null;
-    timestamp.textContent = task.status === 'new' ? `Added: ${task.timestamp}` : `Updated: ${task.timestamp}`;
+    category.classList.add('grey-text');
+    person.textContent = task.person != null ? `Assigned to: ${task.person}` : null;
     timestamp.textContent = task.status === 'new' ? `Added: ${formatTimestamp(task.timestamp)}` : `Updated: ${formatTimestamp(task.timestamp)}`;
+    timestamp.classList.add('grey-text');
 
-    const cardBtns = document.createElement("div");
-    cardBtns.classList.add('card-btns');
+        // varje kort har två knappar varav en beror på status
+    const editButton = document.createElement('button');
+    editButton.textContent = 'Edit';
 
-    const editButton = document.createElement("button");
-    editButton.textContent = "Edit";
-
-    const actionButton = document.createElement("button");
+    const customButton = document.createElement('button');
     if (task.status === 'new') {
-        actionButton.textContent = "Assign";
+        customButton.textContent = 'Assign';
     } else if (task.status === 'in-progress') {
-        actionButton.textContent = "Complete";
+        customButton.textContent = 'Complete';
     } else if (task.status === 'done') {
-        actionButton.textContent = "Clear";
+        customButton.textContent = 'Clear';
     }
-
-    editButton?.addEventListener("click", () => {
+    
+    editButton?.addEventListener('click', () => {
         const editTaskForm = forms.editTaskForm(task);
         if (editTaskForm) {
             document.body.appendChild(editTaskForm);
-            main?.classList.add("faded");
+            main?.classList.add('faded');
         }
     });
 
-    actionButton?.addEventListener("click", () => {
-        let actionForm;
+    customButton?.addEventListener('click', () => {
+        let form;
         if (task.status === 'new') {
-            actionForm = forms.assignTaskForm(task);
+            form = forms.assignTaskForm(task);
         } else if (task.status === 'in-progress') {
-            actionForm = forms.completeTaskForm(task.id);
+            form = forms.completeTaskForm(task.id);
         } else if (task.status === 'done') {
-            actionForm = forms.deleteTaskForm(task.id);
+            form = forms.deleteTaskForm(task.id);
         }
 
-        if (actionForm) {
-            document.body.appendChild(actionForm);
-            main?.classList.add("faded");
+        if (form) {
+            document.body.appendChild(form);
+            main?.classList.add('faded');
         }
     });
 
-    cardBtns.append(actionButton, editButton);
+    const buttons = document.createElement('div');
+    buttons.append(customButton, editButton);
     
-    taskCard.append(title, description, category, person, timestamp, cardBtns);
-    taskCard.classList.add("task-card");
+    const expand = document.createElement('div');
+    expand.classList.add('card-expand');
+    expand.append(timestamp, buttons)
+    
+    taskCard.append(title, description, category, person, expand);
+    taskCard.classList.add('task-card');
 
+        // klasser för att placera i rätt kolumn
     if (task.status === 'new') {
-        taskCard.classList.add("new");
+        taskCard.classList.add('new');
     } else if (task.status === 'in-progress') {
-        taskCard.classList.add("in-progress");
+        taskCard.classList.add('in-progress');
     } else if (task.status === 'done') {
-        taskCard.classList.add("done");
+        taskCard.classList.add('done');
     }
 
     return taskCard;
@@ -88,13 +92,16 @@ const createTaskCard = (task: types.Task): HTMLElement => {
 
 export const renderTasks = (tasks: types.Task[]) => {
     const statuses = ['new', 'in-progress', 'done'];
+    const headers = ['New', 'In progress', 'Done'];
     const column = (status: string) => {
         return document.getElementById(status);
     }
-        // rensar kolumnerna (undviker att dubletter renderas), skriver ut rubriker för status
+        // rensar kolumnerna, skriver ut rubriker för status
+    let i = 0;
     statuses.forEach(status => {
         const col = column(status);
-        if (col) col.innerHTML = `<h2>${status.charAt(0).toUpperCase() + status.slice(1)}</h2>`;
+        if (col) col.innerHTML = `<h2>${headers.at(i)}</h2>`;
+        i++;
     });
         // renderar alla befintliga uppgifter i respektive kolumn
     tasks.forEach((task: types.Task) => {
@@ -109,13 +116,13 @@ export const renderTasks = (tasks: types.Task[]) => {
     });
 }
 
-    // knapp för att skapa ny task
-const addTaskBtn = document.getElementById("create-task-btn");
-const main = document.body.querySelector("main");
-addTaskBtn?.addEventListener("click", () => {
-    const createTaskForm = forms.createTaskForm();
+    // knapp för att lägga till task
+const addTaskBtn = document.getElementById('create-task-btn');
+const main = document.body.querySelector('main');
+addTaskBtn?.addEventListener('click', () => {
+    const createTaskForm = forms.addTaskForm();
     if (createTaskForm) {
         document.body.appendChild(createTaskForm);
-        main?.classList.add("faded");
+        main?.classList.add('faded');
     }
 });
