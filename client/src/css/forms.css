@@ -1,0 +1,61 @@
+.task-form {
+    z-index: 1;
+    position: fixed;
+    top: 20vh;
+    left: 50%;
+    transform: translate(-50%);
+    height: auto;
+    width: 450px;
+    border-radius: 10px;
+    max-width: 80vw;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 30px;
+    background-color: #fff;
+    box-shadow: 3px 3px 10px 2px lightgrey;
+}
+
+    .task-form div:first-child {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        gap: 5px;
+    }
+
+        label {
+            margin: 10px 0 0;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+    .form-btns {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+        .form-btns button {
+            width: 100%;
+            padding: 5px;
+            border-radius: 2rem;
+            box-shadow: 0 1px 2px 1px lightgrey;
+            text-align: center;
+        }
+
+        .task-form button:hover {
+            box-shadow: 0 1px 1px 0 lightgrey;
+        }
+
+        .submit-button {
+            background-color: #9cf39c;
+        }
+
+        .cancel-button {
+            background-color: #dfdfdf;
+        }
+
+        .delete-button {
+            background-color: rgb(255, 154, 154);
+        }
