@@ -1,8 +1,6 @@
-# java25-ajs-slutprojekt-ronja-carlquist
-Inlämningsrepo för Avancerad JavaScript, vt26
+## Inlämningsrepo för Avancerad JavaScript, vt26
 
-För att köra produktions-/distfilerna:
-I server, kör npm run start
-I client, kör npm run preview
-
-För att bygga projektet på nytt, kör npm run build i både server & client
+## För att bygga och köra projektet:
+	1. Kör npm run build i både server & client
+	2. I server, kör npm run start
+	3. I client, kör npm run preview
